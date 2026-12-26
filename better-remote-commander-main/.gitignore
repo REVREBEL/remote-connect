@@ -1,0 +1,9 @@
+reference-desktop-commander/
+node_modules/
+dist/
+.env
+*.log
+data/
+dist-pack/
+/tools/
+*.cpuprofile
