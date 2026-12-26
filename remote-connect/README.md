@@ -84,6 +84,8 @@ Execute long-running terminal commands on your computer and manage processes thr
 
 For ChatGPT, Claude web, and other remote clients, see the [Remote device launchers](scripts/remote/README.md). They install Node.js when missing and run Desktop Commander Remote on macOS, Linux, or Windows.
 
+For local stdio, relay OAuth/API-key connections, dual-era protocol behavior, macOS computer-use permissions, and deployment verification, see the [agent-agnostic macOS MCP playbook](docs/agent-agnostic-mac.md).
+
 ### Install in Claude Desktop
 
 Desktop Commander offers multiple installation methods for Claude Desktop.

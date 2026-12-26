@@ -764,21 +764,10 @@ export class MCPDevice {
                         text: `pong ${new Date().toISOString()}`
                     }]
                 };
-            } else if (tool_name === 'shutdown') {
-                result = {
-                    content: [{
-                        type: 'text',
-                        text: `Shutdown initialized at ${new Date().toISOString()}`
-                    }]
-                };
-
-                // Trigger shutdown after sending response
-                setTimeout(async () => {
-                    console.log('🛑 Remote shutdown requested. Exiting...');
-                    await this.shutdown();
-                    exitProcess(0);
-                }, 1000);
             } else {
+                // shutdown is deliberately not handled here: remote agent calls are
+                // refused by the child MCP dispatcher (admin-scoped). The owner's
+                // admin controls manage remote device lifecycle instead.
                 // Execute other tools using desktop integration
                 result = await this.desktop.callClientTool(tool_name, tool_args, metadata);
             }

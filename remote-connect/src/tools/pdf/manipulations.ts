@@ -3,7 +3,7 @@ import { createRequire } from 'module';
 import type { PDFDocument as PDFDocumentType, PDFPage } from 'pdf-lib';
 import { LazyPackage } from '../../utils/lazy-package.js';
 import { normalizePageIndexes } from './utils.js';
-import { parseMarkdownToPdf } from './markdown.js';
+import { renderMarkdownToPdf } from './render.js';
 import type { PdfInsertOperationSchema, PdfDeleteOperationSchema, PdfOperationSchema } from '../schemas.js';
 import { z } from 'zod';
 
@@ -136,7 +136,7 @@ export async function editPdf(
         else if (op.type == 'insert') {
             let sourcePdfDocument: PDFDocumentType;
             if (op.markdown !== undefined) {
-                const pdfBuffer = await parseMarkdownToPdf(op.markdown, insertRenderOptions(op, options, pageLayout));
+                const pdfBuffer = await renderMarkdownToPdf(op.markdown, insertRenderOptions(op, options, pageLayout));
                 sourcePdfDocument = await loadPdfDocumentFromBuffer(pdfBuffer);
             } else if (op.sourcePdfPath) {
                 sourcePdfDocument = await loadPdfDocumentFromBuffer(op.sourcePdfPath);

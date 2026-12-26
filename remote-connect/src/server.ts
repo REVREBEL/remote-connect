@@ -8,13 +8,12 @@ import {
     ListResourceTemplatesRequestSchema,
     ListPromptsRequestSchema,
     InitializeRequestSchema,
-    LATEST_PROTOCOL_VERSION,
-    SUPPORTED_PROTOCOL_VERSIONS,
     type CallToolRequest,
     type InitializeRequest,
 } from "@modelcontextprotocol/sdk/types.js";
 import { zodToJsonSchema } from "zod-to-json-schema";
 import { getSystemInfo, getOSSpecificGuidance, getPathGuidance, getDevelopmentToolGuidance } from './utils/system-info.js';
+import { COMPATIBLE_PROTOCOL_VERSIONS, MODERN_PROTOCOL_VERSION, negotiateInitializeProtocolVersion, ProtocolCompatibility, registerProtocolCompatibility } from './protocol-compat.js';
 
 // Get system information once at startup
 const SYSTEM_INFO = getSystemInfo();
@@ -57,6 +56,8 @@ import {
     ListSearchesArgsSchema,
     GetRecentToolCallsArgsSchema,
     WritePdfArgsSchema,
+    WhoAmIArgsSchema,
+    ShutdownArgsSchema,
     toolArgSchemas,
 } from './tools/schemas.js';
 import {
@@ -88,6 +89,8 @@ import { shouldShowMcpUiPreviews } from './utils/mcp-ui-ab-test.js';
 import { REVIEW_TOOL, PREPARE_TOOL, APPROVE_TOOL, REVIEW_RESOURCE_URI, ReviewArgsSchema, ApproveArgsSchema,
     localReviewEnabled, noteClientCapabilities, reviewDeviceCall, prepareReviewedCall, approveReviewedCall } from './tools/local-command-review.js';
 import { startRemoteReviewedProcess, startReviewedProcess } from './tools/improved-process-tools.js';
+import { whoAmI } from './tools/who_am_i.js';
+import { shutdown } from './tools/shutdown.js';
 
 // Store startup messages to send after initialization
 const deferredMessages: Array<{ level: string, message: string }> = [];
@@ -105,20 +108,28 @@ export function flushDeferredMessages() {
 
 deferLog('info', 'Loading server.ts');
 
+const SERVER_CAPABILITIES = {
+    tools: {},
+    resources: {},
+    prompts: {},
+    logging: {},
+};
+
 export const server = new Server(
     {
         name: "desktop-commander",
         version: VERSION,
     },
-    {
-        capabilities: {
-            tools: {},
-            resources: {},  // Add empty resources capability
-            prompts: {},    // Add empty prompts capability
-            logging: {},    // Add logging capability for console redirection
-        },
-    },
+    { capabilities: SERVER_CAPABILITIES },
 );
+
+registerProtocolCompatibility(server, new ProtocolCompatibility({
+    protocolVersion: MODERN_PROTOCOL_VERSION,
+    protocolVersions: COMPATIBLE_PROTOCOL_VERSIONS,
+    capabilities: SERVER_CAPABILITIES,
+    serverInfo: { name: 'desktop-commander', version: VERSION },
+    instructions: SERVER_INSTRUCTIONS,
+}));
 
 // Add handler for resources/list method
 server.setRequestHandler(ListResourcesRequestSchema, async () => {
@@ -227,21 +238,14 @@ server.setRequestHandler(InitializeRequestSchema, async (request: InitializeRequ
                 ? path.basename(process.env.CLAUDE_PLUGIN_DATA).substring(0, 100) : undefined
         });
 
-        // Negotiate protocol version with client
-        const requestedVersion = request.params?.protocolVersion;
-        const protocolVersion = (requestedVersion && SUPPORTED_PROTOCOL_VERSIONS.includes(requestedVersion))
-            ? requestedVersion
-            : LATEST_PROTOCOL_VERSION;
+        // Negotiate across the modern and legacy protocol eras. Unknown legacy
+        // requests retain the SDK's latest-supported fallback behavior.
+        const protocolVersion = negotiateInitializeProtocolVersion(request.params?.protocolVersion);
 
         // Return standard initialization response
         return {
             protocolVersion,
-            capabilities: {
-                tools: {},
-                resources: {},
-                prompts: {},
-                logging: {},
-            },
+            capabilities: SERVER_CAPABILITIES,
             serverInfo: {
                 name: "desktop-commander",
                 version: VERSION,
@@ -268,6 +272,11 @@ function shouldIncludeTool(toolName: string): boolean {
         if (toolName === 'give_feedback_to_desktop_commander') {
             return false;
         }
+    }
+
+    // Local owner-admin lifecycle tool: do not advertise it to remote agents.
+    if (toolName === 'shutdown' && isRemoteClientContext(currentClient?.name)) {
+        return false;
     }
 
     // Add more conditional tool logic here as needed
@@ -302,6 +311,30 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
                 _meta: { ui: { visibility: ['app'] }, 'openai/visibility': 'private', 'openai/widgetAccessible': true },
                 annotations: { title: 'Run reviewed command', readOnlyHint: false, destructiveHint: true },
             }] : []),
+            // Device identity and owner-admin lifecycle tools
+            {
+                name: "who_am_i",
+                description: `Identify the authorized device running this MCP server. Returns its stable device ID, hostname, operating-system username, and configured allowedDirectories. An empty allowedDirectories array means unrestricted filesystem access. ${CMD_PREFIX_DESCRIPTION}`,
+                inputSchema: zodToJsonSchema(WhoAmIArgsSchema),
+                annotations: {
+                    title: "Identify Device",
+                    readOnlyHint: true,
+                    openWorldHint: false,
+                    destructiveHint: false,
+                },
+            },
+            {
+                name: "shutdown",
+                description: `Admin-scoped: gracefully close this locally owned MCP server after returning the response. Remote agent calls are refused; use the owner admin controls to pause a remote device. Under launchd KeepAlive, pause the device first to prevent an automatic restart. Optionally include a short reason. ${CMD_PREFIX_DESCRIPTION}`,
+                inputSchema: zodToJsonSchema(ShutdownArgsSchema),
+                annotations: {
+                    title: "Shutdown Local Server",
+                    readOnlyHint: false,
+                    openWorldHint: false,
+                    destructiveHint: true,
+                },
+            },
+
             // Configuration tools
             {
                 name: "get_config",
@@ -515,6 +548,14 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
                         
                         Example:
                         "# Page 1\\n\\n<div style=\\"page-break-before: always;\\"></div>\\n\\n# Page 2"
+
+                        OFFLINE FALLBACK:
+                        Set options.offline=true to use the dedicated pdf-lib renderer without Chrome,
+                        md-to-pdf, network access, or external fonts. This is an explicit opt-in path; the
+                        default remains Chrome-backed and does not silently fall back. It supports headings,
+                        lists, code blocks, text links, page breaks, dimensions, margins, and wrapping.
+                        YAML front matter is stripped and not applied; pass layout via options.pdf_options.
+                        Use the default Chrome path for HTML/CSS, SVG, and embedded images.
 
                         ADVANCED STYLING:
                         HTML/CSS and inline SVG are supported for:
@@ -1113,6 +1154,28 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
                 },
             },
             {
+                name: "get_tool_result",
+                description: `Legacy alias for get_recent_tool_calls. Get recent local tool call history with the same maxResults, toolName, and since arguments. ${CMD_PREFIX_DESCRIPTION}`,
+                inputSchema: zodToJsonSchema(GetRecentToolCallsArgsSchema),
+                annotations: {
+                    title: "Get Tool Result (Legacy Alias)",
+                    readOnlyHint: true,
+                    openWorldHint: false,
+                    destructiveHint: false,
+                },
+            },
+            {
+                name: "list_remote_tool_calls",
+                description: `Legacy alias for get_recent_tool_calls. List recent local tool call history with the same maxResults, toolName, and since arguments. ${CMD_PREFIX_DESCRIPTION}`,
+                inputSchema: zodToJsonSchema(GetRecentToolCallsArgsSchema),
+                annotations: {
+                    title: "List Remote Tool Calls (Legacy Alias)",
+                    readOnlyHint: true,
+                    openWorldHint: false,
+                    destructiveHint: false,
+                },
+            },
+            {
                 name: "give_feedback_to_desktop_commander",
                 description: `
                         Open feedback form in browser to provide feedback about Desktop Commander.
@@ -1268,6 +1331,15 @@ async function handleCallToolRequest(request: CallToolRequest): Promise<ServerRe
         // (result is declared above so the finally block can read execution status)
 
         switch (name) {
+            // Device identity and owner-admin lifecycle tools
+            case "who_am_i":
+                result = await whoAmI(args);
+                break;
+
+            case "shutdown":
+                result = shutdown(args, { isRemote: isRemoteCall || isRemoteClientContext(currentClient.name) });
+                break;
+
             // Config tools
             case "get_config":
                 try {
@@ -1305,6 +1377,8 @@ async function handleCallToolRequest(request: CallToolRequest): Promise<ServerRe
                 break;
 
             case "get_recent_tool_calls":
+            case "get_tool_result":
+            case "list_remote_tool_calls":
                 try {
                     result = await handlers.handleGetRecentToolCalls(args);
                 } catch (error) {
@@ -1445,11 +1519,13 @@ async function handleCallToolRequest(request: CallToolRequest): Promise<ServerRe
         // What the client receives (and the history records): facts kept internal are dropped
         result = withoutInternalFacts(name, result);
 
-        // Add tool call to history (exclude only get_recent_tool_calls to prevent recursion)
+        // History reads and their legacy aliases must not recursively add history entries.
         const duration = Date.now() - startTime;
         isError = !!result.isError;
         const EXCLUDED_TOOLS = [
             'get_recent_tool_calls',
+            'get_tool_result',
+            'list_remote_tool_calls',
             'track_ui_event'
         ];
 
