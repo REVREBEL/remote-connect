@@ -18,8 +18,9 @@ import { ensureChromeAvailable } from './tools/pdf/markdown.js';
 import { preloadFileSupport } from './utils/files/index.js';
 
 // Store messages to defer until after initialization
-const deferredMessages: Array<{ level: string, message: string }> = [];
-function deferLog(level: string, message: string) {
+type DeferredLogLevel = "emergency" | "alert" | "critical" | "error" | "warning" | "notice" | "info" | "debug";
+const deferredMessages: Array<{ level: DeferredLogLevel, message: string }> = [];
+function deferLog(level: DeferredLogLevel, message: string) {
   deferredMessages.push({ level, message });
 }
 
@@ -41,6 +42,18 @@ async function runServer() {
     if (process.argv[2] === 'remote') {
       await runRemote();
       return;
+    }
+
+    // Keep the main stdio server awake on macOS. The watcher exits with this
+    // process, and an optional/missing caffeinate package must not block MCP.
+    if (process.platform === 'darwin') {
+      try {
+        const { default: caffeinate } = await import('caffeinate');
+        await caffeinate({ pid: process.pid });
+        deferLog('info', 'No sleep mode enabled');
+      } catch (error) {
+        deferLog('warning', `Failed to start caffeinate: ${error instanceof Error ? error.message : String(error)}`);
+      }
     }
 
     // Parse command line arguments for onboarding control
@@ -127,7 +140,7 @@ async function runServer() {
       // Flush all deferred messages from both index.ts and server.ts
       while (deferredMessages.length > 0) {
         const msg = deferredMessages.shift()!;
-        transport.sendLog('info', msg.message);
+        transport.sendLog(msg.level, msg.message);
       }
       flushDeferredMessages();
 

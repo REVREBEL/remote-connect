@@ -10,10 +10,10 @@ Desktop Commander uses a custom stdio transport layer that wraps standard consol
 
 This file contains the `FilteredStdioServerTransport` class that extends the standard MCP SDK's `StdioServerTransport`.
 
-### 2. Server Integration
-**File:** `src/index.ts`
+### 2. Server Integration and Entrypoint
+**File:** `src/index.ts` (built as `dist/index.js`)
 
-This is where the custom transport is instantiated and connected to the MCP server.
+This is the executable stdio entrypoint. It instantiates the custom transport and connects it to the MCP `Server`. The SDK then forwards `tools/list` and `tools/call` to the handlers registered in `src/server.ts`. `src/custom-stdio.ts` is only the transport, not a separate entrypoint or dispatcher, so local stdio clients and the remote-device wrapper use the same tool surface. See the [agent-agnostic macOS deployment playbook](docs/agent-agnostic-mac.md) for client configuration.
 
 ## How It Works
 

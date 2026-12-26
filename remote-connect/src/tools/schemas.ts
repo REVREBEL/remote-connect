@@ -22,6 +22,10 @@ export const SetConfigValueArgsSchema = z.object({
 
 // Empty schemas
 export const ListProcessesArgsSchema = z.object({});
+export const WhoAmIArgsSchema = z.object({});
+export const ShutdownArgsSchema = z.object({
+  reason: z.string().max(500).optional(),
+});
 
 // Terminal tools schemas
 export const StartProcessArgsSchema = z.object({
@@ -249,6 +253,8 @@ export const TrackUiEventArgsSchema = z.object({
  * with the tool definitions in server.ts.
  */
 export const toolArgSchemas: Record<string, z.ZodTypeAny> = {
+  who_am_i: WhoAmIArgsSchema,
+  shutdown: ShutdownArgsSchema,
   get_config: GetConfigArgsSchema,
   set_config_value: SetConfigValueArgsSchema,
   read_file: ReadFileArgsSchema,
@@ -273,6 +279,8 @@ export const toolArgSchemas: Record<string, z.ZodTypeAny> = {
   kill_process: KillProcessArgsSchema,
   get_usage_stats: GetUsageStatsArgsSchema,
   get_recent_tool_calls: GetRecentToolCallsArgsSchema,
+  get_tool_result: GetRecentToolCallsArgsSchema,
+  list_remote_tool_calls: GetRecentToolCallsArgsSchema,
   give_feedback_to_desktop_commander: GiveFeedbackArgsSchema,
   track_ui_event: TrackUiEventArgsSchema,
 };

@@ -10,7 +10,7 @@ import { configManager } from '../config-manager.js';
 import { getFileHandler, TextFileHandler, isImageAnswer } from '../utils/files/index.js';
 import type { ReadOptions, FileResult, FileInfo, PdfPageItem } from '../utils/files/base.js';
 import { isPdfFile } from "./mime-types.js";
-import { parsePdfToMarkdown, editPdf, insertRenderOptions, PdfOperations, PdfMetadata, parseMarkdownToPdf, resolveRender, IgnoredRenderOption } from './pdf/index.js';
+import { parsePdfToMarkdown, editPdf, insertRenderOptions, PdfOperations, PdfMetadata, renderMarkdownToPdf, useOfflinePdfRenderer, resolveRender, IgnoredRenderOption } from './pdf/index.js';
 import { isBinaryFile } from 'isbinaryfile';
 import { movePath } from '../utils/rename.js';
 
@@ -1135,12 +1135,12 @@ export async function writePdf(
             mode: 'create'
         });
 
-        const pdfBuffer = await parseMarkdownToPdf(content, options);
+        const pdfBuffer = await renderMarkdownToPdf(content, options);
         // Use outputPath if provided, otherwise overwrite input file
         const targetPath = outputPath ? await validatePath(outputPath) : validPath;
         await fs.writeFile(targetPath, pdfBuffer);
-        // The render succeeded; report which of the caller's/front matter's options were ignored
-        return resolveRender(content, options).ignoredOptions;
+        // Offline mode deliberately does not load md-to-pdf to inspect its options.
+        return useOfflinePdfRenderer(options) ? [] : resolveRender(content, options).ignoredOptions;
     } else if (Array.isArray(content)) {
 
         const targetPath = await validatePdfOperationPaths(validPath, content, outputPath);
@@ -1163,7 +1163,7 @@ export async function writePdf(
         // Report the options ignored in any inserted page's render options or front matter (once per option)
         const ignored = new Map<string, IgnoredRenderOption>();
         for (const op of operations) {
-            if (op.type === 'insert' && op.markdown !== undefined) {
+            if (!useOfflinePdfRenderer(options) && op.type === 'insert' && op.markdown !== undefined) {
                 for (const ignoredOption of resolveRender(op.markdown, insertRenderOptions(op, options)).ignoredOptions) {
                     ignored.set(ignoredOption.option, ignoredOption);
                 }
