@@ -1,0 +1,53 @@
+{
+  "planId": "remote-connect-refactor",
+  "projectTitle": "Refactor system-connect for Agent-Agnostic Mac MCP Server",
+  "sourcePath": ".openchamber/plans/remote-connect-refactor.md",
+  "parent": {
+    "title": "Mac-Hosted, Agent-Agnostic Better Remote Commander Implementation Plan",
+    "description": "Refactor remote-connect/remote-connect/src/ (DesktopCommanderMCP v0.3.9) to close tool-parity, protocol-compatibility, and macOS runtime gaps per the attached spec. Repo: REVREBEL/remote-connect at /Users/garystringham/github-revrebel/remote-connect. Plan path: .openchamber/plans/remote-connect-refactor.md"
+  },
+  "issues": [
+    {
+      "key": "who-am-i",
+      "title": "Add who_am_i tool (deviceId, hostname, username, allowedDirectories)",
+      "description": "Add WhoAmIArgsSchema to src/tools/schemas.ts; register who_am_i in src/server.ts ListTools + CallTool; implement handler in src/handlers/ returning os.hostname(), os.userInfo().username, config allowedDirectories; export from src/handlers/index.ts. Verification: tool appears in tools/list and returns execution context.",
+      "dependsOn": []
+    },
+    {
+      "key": "shutdown",
+      "title": "Add admin-scoped shutdown tool",
+      "description": "Add ShutdownArgsSchema to src/tools/schemas.ts; register shutdown in src/server.ts (admin-scoped); implement handler gracefully closing MCP transport and exiting process (respect launchd KeepAlive). Verification: tool is admin-only and cleanly stops the server.",
+      "dependsOn": []
+    },
+    {
+      "key": "legacy-aliases",
+      "title": "Add get_tool_result / list_remote_tool_calls legacy aliases",
+      "description": "Add GetToolResultArgsSchema / ListRemoteToolCallsArgsSchema to src/tools/schemas.ts; register both names in src/server.ts mapping to existing get_recent_tool_calls handler; mirror Remote Desktop Commander schema names in structured content. Verification: both names resolve via tools/list and dispatch correctly.",
+      "dependsOn": []
+    },
+    {
+      "key": "caffeinate",
+      "title": "macOS caffeinate keep-awake in main entrypoint",
+      "description": "Add caffeinate to optionalDependencies in package.json; in src/index.ts runServer(), on darwin spawn caffeinate -i (or import caffeinate pkg with { pid: process.pid }) detached/unref'd after transport creation before server.connect(); document LaunchAgent command wrapped with caffeinate -i as alternative. Verification: caffeinate process active alongside server on macOS.",
+      "dependsOn": []
+    },
+    {
+      "key": "protocol-compat",
+      "title": "Dual-era MCP protocol compatibility layer",
+      "description": "Create src/protocol-compat.ts ported from system-connect protocol-compat.mjs; wire into src/server.ts initialize handler for 2026-07-28 server/discover, mirrored MCP-Protocol-Version/Mcp-Method headers, error codes -32020 HeaderMismatch / -32022 UnsupportedProtocolVersion; preserve legacy 2025-11-25 / 2025-06-18 initialize. Verification: curl discovery returns https issuers; both protocol versions negotiate.",
+      "dependsOn": []
+    },
+    {
+      "key": "stdio-entrypoint",
+      "title": "Standalone local stdio entrypoint",
+      "description": "Create src/stdio.ts instantiating @modelcontextprotocol/sdk/server/stdio.js forwarding tools/list + tools/call to the same dispatcher as server.ts; reuse FilteredStdioServerTransport from src/custom-stdio.ts; add node dist/stdio.js CLI entry; document registration in ~/.cursor/mcp.json / ~/.gemini/settings.json. Verification: local stdio client lists and calls tools.",
+      "dependsOn": []
+    },
+    {
+      "key": "build-verify",
+      "title": "Build and verification",
+      "description": "Run npm run build (tsc) confirming no type errors; run npm test confirming no regressions; local stdio smoke test confirming all new tools appear in tools/list. Verification: build green, tests pass, new tools callable.",
+      "dependsOn": ["who-am-i", "shutdown", "legacy-aliases", "caffeinate", "protocol-compat", "stdio-entrypoint"]
+    }
+  ]
+}
