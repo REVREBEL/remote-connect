@@ -126,7 +126,7 @@ jobs:
       - name: Publish alpha to npm
         id: npm
         run: |
-          if PUBLISHED_SHA=$(npm view "@wonderwhy-er/desktop-commander@$VERSION" gitHead 2>/dev/null); then
+          if PUBLISHED_SHA=$(npm view "@REVREBEL/system-connect@$VERSION" gitHead 2>/dev/null); then
             if [ "$PUBLISHED_SHA" != "$(git rev-parse HEAD)" ]; then
               echo "npm already has $VERSION from another or unknown commit"
               exit 1
@@ -136,17 +136,17 @@ jobs:
             npm publish --tag alpha
             echo "published_attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
           fi
-          URL="https://www.npmjs.com/package/@wonderwhy-er/desktop-commander/v/$VERSION"
+          URL="https://www.npmjs.com/package/@REVREBEL/system-connect/v/$VERSION"
           echo "- npm alpha: $URL" >> "$GITHUB_STEP_SUMMARY"
 
   notify:
     needs: [test_alpha, publish_alpha]
     if: >-
       ${{ !cancelled() && needs.publish_alpha.result == 'success' &&
-          github.repository == 'wonderwhy-er/DesktopCommanderMCP' &&
+          github.repository == 'REVREBEL/system-connect' &&
           needs.publish_alpha.outputs.published_attempt == github.run_attempt }}
     permissions: {}
-    uses: wonderwhy-er/DesktopCommanderMCP/.github/workflows/notify-release.yml@main
+    uses: REVREBEL/system-connect/.github/workflows/notify-release.yml@main
     with:
       version: ${{ needs.test_alpha.outputs.version }}
     secrets:
@@ -156,9 +156,9 @@ jobs:
     needs: [cut_alpha, test_alpha, publish_alpha]
     if: >-
       failure() && !cancelled() && !github.event.deleted &&
-      github.repository == 'wonderwhy-er/DesktopCommanderMCP'
+      github.repository == 'REVREBEL/system-connect'
     permissions: {}
-    uses: wonderwhy-er/DesktopCommanderMCP/.github/workflows/notify-release.yml@main
+    uses: REVREBEL/system-connect/.github/workflows/notify-release.yml@main
     with:
       failed_job: >-
         ${{ needs.cut_alpha.result == 'failure' && 'cut_alpha' ||

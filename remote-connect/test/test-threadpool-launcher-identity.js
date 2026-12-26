@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 
 const requireBuiltin = createRequire(import.meta.url);
 
-const LAUNCHER_ARGUMENT = '--desktop-commander-threadpool-launcher-pid=';
+const LAUNCHER_ARGUMENT = '--system-connect-threadpool-launcher-pid=';
 const ENTRY = path.resolve('fixture-package', 'dist', 'index.js');
 const bootstrapSource = fs.readFileSync(new URL('../src/utils/threadpool-size.ts', import.meta.url), 'utf8');
 const reportSource = fs.readFileSync(new URL('../src/remote-device/diagnostics/report.ts', import.meta.url), 'utf8');
@@ -31,8 +31,8 @@ async function count(processes) {
     assert(start >= 0 && end > start, 'complete actual report count functions must exist');
     const context = vm.createContext({
         fs: { realpathSync: (file) => file,
-            readFileSync: () => JSON.stringify({ name: '@wonderwhy-er/desktop-commander' }) },
-        path, PACKAGE_NAMES: new Set(['@wonderwhy-er/desktop-commander']),
+            readFileSync: () => JSON.stringify({ name: '@REVREBEL/system-connect' }) },
+        path, PACKAGE_NAMES: new Set(['@REVREBEL/system-connect']),
         NOT_THE_SERVER: new Set(['remote', 'setup', 'remove']), LAUNCHER_PID_ARGUMENT: LAUNCHER_ARGUMENT,
         process: { pid: 9999 }, listProcesses: async () => processes, errorText: String,
     });

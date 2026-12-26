@@ -10,11 +10,11 @@ import type { ServerResult } from '../types.js';
 export const REVIEW_TOOL = 'review_device_call';
 export const PREPARE_TOOL = 'prepare_reviewed_call';
 export const APPROVE_TOOL = 'approve_reviewed_call';
-export const REVIEW_RESOURCE_URI = 'ui://desktop-commander/local-command-review-v10';
-export const REVIEW_META_KEY = 'desktop-commander/call';
+export const REVIEW_RESOURCE_URI = 'ui://system-connect/local-command-review-v10';
+export const REVIEW_META_KEY = 'system-connect/call';
 // The one-time code travels only in a result's _meta, which hosts hand to
 // the panel and not to the model.
-export const APPROVAL_META_KEY = 'desktop-commander/approval';
+export const APPROVAL_META_KEY = 'system-connect/approval';
 const ReviewCommandArgsSchema = StartProcessArgsSchema.omit({ origin: true })
   .extend({ shell: z.string().min(1) }).strict();
 export const ReviewArgsSchema = z.object({ arguments: ReviewCommandArgsSchema }).strict();
@@ -30,7 +30,7 @@ type Review = {
 // The panel asks for a code right when the user clicks, so a short life is enough.
 const APPROVAL_TTL_MS = 60_000;
 const MAX_APPROVALS = 20;
-// Process memory only: the model can read files through Desktop Commander, so codes are never written to disk.
+// Process memory only: the model can read files through System Connect, so codes are never written to disk.
 const approvals = new Map<string, Review & { expires: number }>();
 
 // Read once per process: a client lists the tools at start, and blocked commands must be answered to match that list.

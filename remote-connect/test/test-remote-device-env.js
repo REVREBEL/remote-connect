@@ -1,7 +1,7 @@
 /**
- * The device (`desktop-commander remote`) starts a local Desktop Commander that
+ * The device (`system-connect remote`) starts a local System Connect that
  * runs every tool call. That server must get the device's environment, the
- * same one a Desktop Commander started directly would get: what the user set
+ * same one a System Connect started directly would get: what the user set
  * for the device (a systemd unit's Environment=, a container's env) reaches the
  * tools and the commands they start. Starting it with only the MCP SDK's
  * minimal environment lost, among others, DESKTOP_COMMANDER_DISABLE_TELEMETRY
@@ -12,7 +12,7 @@
  * command that prints a variable set only in the device's environment.
  */
 import assert from 'assert';
-import { DesktopCommanderIntegration } from '../dist/remote-device/desktop-commander-integration.js';
+import { DesktopCommanderIntegration } from '../dist/remote-device/system-connect-integration.js';
 import { runIfMain } from './helpers/run-if-main.js';
 
 const MARKER = 'DC_TEST_DEVICE_ENV';

@@ -1,5 +1,5 @@
 /**
- * Desktop Commander's Docker image for the tests in test/docker/: builds it
+ * System Connect's Docker image for the tests in test/docker/: builds it
  * from this checkout and checks write_pdf in a container of it, started the
  * way the Docker install starts it (`docker run -i --rm`, with Docker's
  * default security and no extra flags).

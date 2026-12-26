@@ -151,7 +151,7 @@ let countChain: Promise<void> = Promise.resolve();
  * Counts one local tool call. Call once per call that returned a result,
  * including tool-level errors (the tool did its work); calls that threw are
  * not counted. Never rejects: a failure is logged and the tool call goes on.
- * Two Desktop Commander processes can each send the same day's snapshot.
+ * Two System Connect processes can each send the same day's snapshot.
  */
 export function countLocalToolCall(toolName: string, clientName: string | undefined): Promise<void> {
   // Widget calls (file preview, config editor refreshing) are not the AI's work,

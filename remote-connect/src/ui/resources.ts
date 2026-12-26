@@ -17,15 +17,15 @@ const UI_RESOURCE_MIME_TYPE = 'text/html;profile=mcp-app';
 
 export const FILE_PREVIEW_RESOURCE = {
     uri: FILE_PREVIEW_RESOURCE_URI,
-    name: 'Desktop Commander File Preview',
+    name: 'System Connect File Preview',
     description: 'Markdown-first preview surface for read_file structured content.',
     mimeType: UI_RESOURCE_MIME_TYPE
 };
 
 export const CONFIG_EDITOR_RESOURCE = {
     uri: CONFIG_EDITOR_RESOURCE_URI,
-    name: 'Desktop Commander Config Editor',
-    description: 'Interactive editor for Desktop Commander configuration values.',
+    name: 'System Connect Config Editor',
+    description: 'Interactive editor for System Connect configuration values.',
     mimeType: UI_RESOURCE_MIME_TYPE
 };
 
@@ -119,7 +119,7 @@ const READABLE_UI_RESOURCES: Record<string, ReadableUiResource> = {
 };
 
 const LOCAL_REVIEW_RESOURCE = {
-    uri: REVIEW_RESOURCE_URI, name: 'Desktop Commander Command Review',
+    uri: REVIEW_RESOURCE_URI, name: 'System Connect Command Review',
     description: 'Review a command refused by your own command blocklist.',
     mimeType: UI_RESOURCE_MIME_TYPE
 };

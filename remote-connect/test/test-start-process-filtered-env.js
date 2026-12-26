@@ -1,6 +1,6 @@
 /**
  * #702: on Windows, ssh.exe started through start_process exited 255 and
- * printed nothing. A host built on the MCP SDK starts Desktop Commander with
+ * printed nothing. A host built on the MCP SDK starts System Connect with
  * the SDK's default environment unless it passes its own: 12 variables on
  * Windows (getDefaultEnvironment(), SDK 1.32.1), and ProgramData is not one of
  * them. What the AI runs (start_process commands, node:local code) gets the

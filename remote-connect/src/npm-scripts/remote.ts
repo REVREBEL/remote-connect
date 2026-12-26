@@ -23,10 +23,10 @@ function printRemoteHeader() {
 export async function runRemote() {
     startTerminalTimestamps();
     if (process.argv.includes('--help') || process.argv.includes('-h')) {
-        console.log(`Desktop Commander Remote MCP device
+        console.log(`System Connect Remote MCP device
 
 Usage:
-  desktop-commander remote [options]
+  system-connect remote [options]
 
 Options:
   --logout              Revoke this device and remove saved credentials
@@ -39,10 +39,10 @@ Options:
   -h, --help             Show this help
 
 Examples:
-  npx @wonderwhy-er/desktop-commander@latest remote
-  npx @wonderwhy-er/desktop-commander@latest remote --debug
-  npx @wonderwhy-er/desktop-commander@latest remote --logout
-  npx @wonderwhy-er/desktop-commander@latest remote --report
+  npx @REVREBEL/system-connect@latest remote
+  npx @REVREBEL/system-connect@latest remote --debug
+  npx @REVREBEL/system-connect@latest remote --logout
+  npx @REVREBEL/system-connect@latest remote --report
 
 Note:
   --logout requires the backend to confirm device and MQTT certificate revocation.

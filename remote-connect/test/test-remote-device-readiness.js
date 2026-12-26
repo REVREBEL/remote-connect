@@ -31,7 +31,7 @@ import assert from 'node:assert';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MCPDevice } from '../dist/remote-device/device.js';
-import { DesktopCommanderIntegration } from '../dist/remote-device/desktop-commander-integration.js';
+import { DesktopCommanderIntegration } from '../dist/remote-device/system-connect-integration.js';
 import { exitProcess } from '../dist/utils/exit-process.js';
 
 process.env.DESKTOP_COMMANDER_DISABLE_TELEMETRY = '1';
@@ -273,7 +273,7 @@ await test('online is withheld until the tool layer answers, not just the handsh
 // restartChild() goes on to prove the child can serve a request — so the
 // startup path in device.ts calls a child ready on the handshake alone, and any
 // future caller has to remember the second step or silently get the weaker
-// meaning. Raised on #717 by wonderwhy-er.
+// meaning. Raised on #717 by REVREBEL.
 await test('initialize does not report ready until the child has served a request', async () => {
     // Connects and speaks MCP, but fails everything at the tool layer.
     const integration = new FixtureIntegration(BROKEN_TOOLS_FIXTURE);

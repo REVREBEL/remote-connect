@@ -49,9 +49,9 @@ function final(file, { lines, branches = [], functions = [] }) {
 }
 
 const RUNNERS = {
-  linux: '/home/runner/work/DesktopCommanderMCP/DesktopCommanderMCP',
-  macos: '/Users/runner/work/DesktopCommanderMCP/DesktopCommanderMCP',
-  windows: 'D:\\a\\DesktopCommanderMCP\\DesktopCommanderMCP',
+  linux: '/home/runner/work/system-connect/system-connect',
+  macos: '/Users/runner/work/system-connect/system-connect',
+  windows: 'D:\\a\\system-connect\\system-connect',
 };
 
 export default async function run() {

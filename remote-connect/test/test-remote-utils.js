@@ -58,12 +58,12 @@ try {
   process.env.NODE_ENV = 'production';
   process.env.IS_STAGING = 'true';
   for (const [dcEnv, directory] of [
-    [undefined, '.desktop-commander-device'],
-    ['', '.desktop-commander-device'],
-    ['production', '.desktop-commander-device'],
-    ['development', '.desktop-commander-device'],
-    ['staging', '.desktop-commander-device'],
-    ['test', '.desktop-commander-device'],
+    [undefined, '.system-connect-device'],
+    ['', '.system-connect-device'],
+    ['production', '.system-connect-device'],
+    ['development', '.system-connect-device'],
+    ['staging', '.system-connect-device'],
+    ['test', '.system-connect-device'],
   ]) {
     if (dcEnv === undefined) delete process.env.DC_ENV;
     else process.env.DC_ENV = dcEnv;

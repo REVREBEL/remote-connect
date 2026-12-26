@@ -1,22 +1,22 @@
 {
-  "name": "@wonderwhy-er/desktop-commander",
+  "name": "@REVREBEL/system-connect",
   "version": "0.3.9",
   "description": "MCP server for terminal operations and file editing",
-  "mcpName": "io.github.wonderwhy-er/desktop-commander",
+  "mcpName": "io.github.revrebel/system-connect",
   "license": "MIT",
-  "author": "Eduards Ruzga",
-  "homepage": "https://github.com/wonderwhy-er/DesktopCommanderMCP",
+  "author": "REVERBEL",
+  "homepage": "https://github.com/REVREBEL/system-connect",
   "repository": {
     "type": "git",
-    "url": "https://github.com/wonderwhy-er/DesktopCommanderMCP.git"
+    "url": "https://github.com/REVREBEL/system-connect.git"
   },
-  "bugs": "https://github.com/wonderwhy-er/DesktopCommanderMCP/issues",
+  "bugs": "https://github.com/REVREBEL/system-connect/issues",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"
   },
   "bin": {
-    "desktop-commander": "dist/index.js",
+    "system-connect": "dist/index.js",
     "setup": "dist/setup-claude-server.js",
     "remove": "dist/uninstall-claude-server.js"
   },

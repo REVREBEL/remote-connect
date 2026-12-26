@@ -7,7 +7,7 @@
  * exception one tick later and src/index.ts's uncaughtException handler called
  * process.exit(1). The tool call had already returned "Failed to get process ID",
  * so the crash looked unrelated to the command that caused it — and under
- * `desktop-commander remote` the parent then answered every later call with
+ * `system-connect remote` the parent then answered every later call with
  * "Not connected" over a dead stdio pipe.
  *
  * Cases:

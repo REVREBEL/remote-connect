@@ -1,9 +1,9 @@
-# plugin.yaml — DesktopCommanderMCP Plugin Manifest
-# This file makes DesktopCommanderMCP discoverable as an agent plugin.
+# plugin.yaml — system-connect Plugin Manifest
+# This file makes system-connect discoverable as an agent plugin.
 # Learn more: https://list.agenium.net/plugins
 
-name: desktop-commander-mcp
-display_name: DesktopCommanderMCP
+name: system-connect-mcp
+display_name: system-connect
 manifest_version: "1.0"
 description: >
   MCP server that gives AI agents terminal control, file system search,
@@ -12,10 +12,10 @@ description: >
   and edit code — all through the Model Context Protocol.
 
 author:
-  name: wonderwhy-er
-  url: https://github.com/wonderwhy-er
+  name: REVREBEL
+  url: https://github.com/REVREBEL
 
-repository: https://github.com/wonderwhy-er/DesktopCommanderMCP
+repository: https://github.com/REVREBEL/system-connect
 license: MIT
 
 categories:
@@ -48,7 +48,7 @@ capabilities:
   - data-analysis
 
 install:
-  npx: "@wonderwhy-er/desktop-commander"
+  npx: "@REVREBEL/system-connect"
 
 runtime:
   language: typescript

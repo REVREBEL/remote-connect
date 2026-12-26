@@ -2,10 +2,10 @@
 
 /**
  * Installation Source Tracking Script
- * Runs during npm install to detect how Desktop Commander was installed
+ * Runs during npm install to detect how System Connect was installed
  * 
  * Debug logging can be enabled with:
- * - DEBUG=desktop-commander npm install
+ * - DEBUG=system-connect npm install
  * - DEBUG=* npm install  
  * - NODE_ENV=development npm install
  * - DC_DEBUG=true npm install
@@ -22,26 +22,26 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Debug logging utility - configurable via environment variables
-const DEBUG_ENABLED = process.env.DEBUG === 'desktop-commander' || 
+const DEBUG_ENABLED = process.env.DEBUG === 'system-connect' || 
                       process.env.DEBUG === '*' || 
                       process.env.NODE_ENV === 'development' ||
                       process.env.DC_DEBUG === 'true';
 
 const debug = (...args) => {
     if (DEBUG_ENABLED) {
-        console.log('[Desktop Commander Debug]', ...args);
+        console.log('[System Connect Debug]', ...args);
     }
 };
 
 const log = (...args) => {
     // Always show important messages, but prefix differently for debug vs production
     if (DEBUG_ENABLED) {
-        console.log('[Desktop Commander]', ...args);
+        console.log('[System Connect]', ...args);
     }
 };
 
 /**
- * Get the client ID from the Desktop Commander config file, or generate a new one
+ * Get the client ID from the System Connect config file, or generate a new one
  */
 async function getClientId() {
     try {
@@ -284,7 +284,7 @@ async function trackInstallation(installationData) {
                     platform: platform(),
                     installation_source: installationData.source,
                     installation_details: JSON.stringify(installationData.details),
-                    package_name: '@wonderwhy-er/desktop-commander',
+                    package_name: '@REVREBEL/system-connect',
                     install_method: 'npm-lifecycle',
                     node_version: process.version,
                     npm_version: process.env.npm_version || 'unknown'

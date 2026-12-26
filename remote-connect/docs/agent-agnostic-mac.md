@@ -1,6 +1,6 @@
 # Agent-agnostic macOS MCP deployment
 
-This playbook covers Desktop Commander's local stdio server and an optional BRC-compatible relay. Desktop Commander does not itself listen on `/mcp`, issue OAuth tokens, or host `/admin`; those HTTP routes belong to the relay in front of it. Use Node.js 22.13 or newer for this deployment profile.
+This playbook covers System Connect's local stdio server and an optional BRC-compatible relay. System Connect does not itself listen on `/mcp`, issue OAuth tokens, or host `/admin`; those HTTP routes belong to the relay in front of it. Use Node.js 22.13 or newer for this deployment profile.
 
 ## Local stdio entrypoint
 
@@ -11,9 +11,9 @@ Use the installed command:
 ```json
 {
   "mcpServers": {
-    "desktop-commander": {
+    "system-connect": {
       "command": "npx",
-      "args": ["-y", "@wonderwhy-er/desktop-commander@latest", "--no-onboarding"]
+      "args": ["-y", "@REVREBEL/system-connect@latest", "--no-onboarding"]
     }
   }
 }
@@ -24,7 +24,7 @@ Or use a checkout without `npx`:
 ```json
 {
   "mcpServers": {
-    "desktop-commander": {
+    "system-connect": {
       "command": "/absolute/path/to/node",
       "args": ["/absolute/path/to/remote-connect/dist/index.js", "--no-onboarding"]
     }
@@ -59,17 +59,17 @@ For local use, configure either client with the stdio JSON above instead of an H
 
 ### Gemini CLI and Gemini Web
 
-Gemini CLI can use `gemini-extension.json`, which starts Desktop Commander over local stdio, or an HTTP relay with an API key from `/auth/apikeys`. The checked-in extension uses:
+Gemini CLI can use `gemini-extension.json`, which starts System Connect over local stdio, or an HTTP relay with an API key from `/auth/apikeys`. The checked-in extension uses:
 
 ```bash
-npx -y @wonderwhy-er/desktop-commander
+npx -y @REVREBEL/system-connect
 ```
 
 Gemini Web cannot launch local stdio directly. Use a scoped, revocable capability link created by the relay, in the form `https://relay.example.com/c/<key>/mcp`, or run a local HTTP-to-stdio proxy and expose only that proxy. Prefer a scoped link with the minimum tool profile and an expiry over a long-lived owner API key.
 
 ### Tool profiles
 
-`BRC_MCP_TOOL_PROFILE=core`, `focused`, or `full` is a BRC relay/agent setting, not a Desktop Commander stdio setting. Apply it at the relay for the client class: `core` for constrained web clients, `focused` for ordinary coding sessions, and `full` only where the larger tool surface is required. Confirm the selected profile in `tools/list` on that client.
+`BRC_MCP_TOOL_PROFILE=core`, `focused`, or `full` is a BRC relay/agent setting, not a System Connect stdio setting. Apply it at the relay for the client class: `core` for constrained web clients, `focused` for ordinary coding sessions, and `full` only where the larger tool surface is required. Confirm the selected profile in `tools/list` on that client.
 
 ## Dual-era protocol compatibility
 
@@ -84,7 +84,7 @@ A method or initialize-version disagreement returns `-32020` (`HeaderMismatch`).
 
 ## macOS computer use and TCC
 
-Desktop Commander does not bundle the BRC `computer-use` plugin. Enable the companion `computer-use-mcp` plugin in the relay/agent plugin configuration on macOS (set `enabled: true`; remove a `platform !== 'darwin'` or equivalent exclusion in deployments that copied the old BRC default). Grant permissions before testing screenshots or input control:
+System Connect does not bundle the BRC `computer-use` plugin. Enable the companion `computer-use-mcp` plugin in the relay/agent plugin configuration on macOS (set `enabled: true`; remove a `platform !== 'darwin'` or equivalent exclusion in deployments that copied the old BRC default). Grant permissions before testing screenshots or input control:
 
 1. Find the Node executable that starts the server with `process.execPath`; when using the JSON above, use `/absolute/path/to/node`, not the `npx` shim.
 2. Open **System Settings → Privacy & Security → Screen Recording** and enable that Node binary. Add it with **+** if it is absent.
@@ -92,7 +92,7 @@ Desktop Commander does not bundle the BRC `computer-use` plugin. Enable the comp
 4. Restart the MCP server after changing either grant. If a desktop app launches Node, macOS may attribute the grant to that host app instead; grant the reported responsible process as well.
 5. Run a screenshot first, then a harmless mouse/keyboard action. A blank/black screenshot usually means Screen Recording is missing; an input refusal usually means Accessibility is missing.
 
-Plugin processes have the signed-in user's screen and input access. Desktop Commander's `allowedDirectories` does not sandbox a separate computer-use plugin.
+Plugin processes have the signed-in user's screen and input access. System Connect's `allowedDirectories` does not sandbox a separate computer-use plugin.
 
 ## End-to-end verification checklist
 

@@ -1,4 +1,4 @@
-# Release pipeline for Desktop Commander.
+# Release pipeline for System Connect.
 #
 # Two ways to start a release:
 #
@@ -54,7 +54,7 @@
 #
 # Publishing needs no secrets. npm auth = OIDC trusted publishing (configured on
 # npmjs.com: package Settings → Trusted Publisher → this repo + release.yml).
-# MCP Registry auth = OIDC (grants io.github.wonderwhy-er/* to workflows
+# MCP Registry auth = OIDC (grants io.github.REVREBEL/* to workflows
 # running in this repo automatically).
 
 name: Release
@@ -115,7 +115,7 @@ env:
   GITHUB_TOKEN: ${{ github.token }}
   # Chrome is never launched in this workflow (puppeteer is a transitive dep).
   PUPPETEER_SKIP_DOWNLOAD: '1'
-  REGISTRY_VERSION_URL: 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.wonderwhy-er%2Fdesktop-commander/versions'
+  REGISTRY_VERSION_URL: 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.REVREBEL%2Fsystem-connect/versions'
 
 jobs:
   # Everything that can fail without consequence, ending in the one push that
@@ -243,7 +243,7 @@ jobs:
           REMOTE_SHA=$(git ls-remote --tags origin "refs/tags/v$CURRENT" | awk '{print $1}' | head -1)
           if [ -n "$REMOTE_SHA" ] && [ "$REMOTE_SHA" = "$HEAD_SHA" ]; then
             COMPLETE=true
-            if [ "$SKIP_NPM" != "true" ] && ! npm view "@wonderwhy-er/desktop-commander@$CURRENT" version >/dev/null 2>&1; then COMPLETE=false; fi
+            if [ "$SKIP_NPM" != "true" ] && ! npm view "@REVREBEL/system-connect@$CURRENT" version >/dev/null 2>&1; then COMPLETE=false; fi
             if [ "$SKIP_REGISTRY" != "true" ] && ! curl -fsS "$REGISTRY_VERSION_URL/$CURRENT" >/dev/null 2>&1; then COMPLETE=false; fi
             if [ "$SKIP_GH" != "true" ] && ! gh release view "v$CURRENT" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then COMPLETE=false; fi
             if [ "$COMPLETE" = "false" ]; then
@@ -301,7 +301,7 @@ jobs:
 
       # Self-contained: downloads all-platform ripgrep binaries, builds TS,
       # stages prod-only deps, validates the manifest, packs.
-      # Output: desktop-commander-<version>.mcpb in the repo root.
+      # Output: system-connect-<version>.mcpb in the repo root.
       # Known trade-off: sharp (PDF image extraction on read) only gets the
       # linux-x64 binary here, so it stays inert in the MCPB on mac/win —
       # accepted for now to keep the bundle at ~52 MB.
@@ -314,7 +314,7 @@ jobs:
         env:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
-          MCPB="desktop-commander-$VERSION.mcpb"
+          MCPB="system-connect-$VERSION.mcpb"
           test -f "$MCPB" || { echo "expected bundle $MCPB not found"; exit 1; }
           MANIFEST_VERSION=$(node -p "require('./mcpb-bundle/manifest.json').version")
           if [ "$MANIFEST_VERSION" != "$VERSION" ]; then
@@ -346,7 +346,7 @@ jobs:
           if git ls-remote --tags origin "refs/tags/$TAG" | grep -q .; then
             echo "Tag $TAG appeared on origin during this run"; exit 1
           fi
-          if npm view "@wonderwhy-er/desktop-commander@$VERSION" version >/dev/null 2>&1; then
+          if npm view "@REVREBEL/system-connect@$VERSION" version >/dev/null 2>&1; then
             echo "npm already has $VERSION — refusing to cut a tag for it"; exit 1
           fi
           if curl -fsS "$REGISTRY_VERSION_URL/$VERSION" >/dev/null 2>&1; then
@@ -378,7 +378,7 @@ jobs:
         with:
           name: release-assets
           path: |
-            desktop-commander-*.mcpb
+            system-connect-*.mcpb
             package.json
             package-lock.json
             server.json
@@ -423,7 +423,7 @@ jobs:
       - &verify_release_assets
         name: Verify release assets
         run: |
-          test -f "desktop-commander-$VERSION.mcpb" || { echo "bundle for $VERSION missing from the artifact"; exit 1; }
+          test -f "system-connect-$VERSION.mcpb" || { echo "bundle for $VERSION missing from the artifact"; exit 1; }
           PKG=$(node -p "require('./package.json').version")
           SRV=$(node -p "require('./server.json').version")
           if [ "$PKG" != "$VERSION" ] || [ "$SRV" != "$VERSION" ]; then
@@ -448,13 +448,13 @@ jobs:
             echo "- npm: dry-run only (tarball contents in the publish step log)" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          if npm view "@wonderwhy-er/desktop-commander@$VERSION" version >/dev/null 2>&1; then
+          if npm view "@REVREBEL/system-connect@$VERSION" version >/dev/null 2>&1; then
             echo "npm already has $VERSION — skipping publish"
           else
             npm publish
             echo "published_attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
           fi
-          echo "- npm: https://www.npmjs.com/package/@wonderwhy-er/desktop-commander/v/$VERSION" >> "$GITHUB_STEP_SUMMARY"
+          echo "- npm: https://www.npmjs.com/package/@REVREBEL/system-connect/v/$VERSION" >> "$GITHUB_STEP_SUMMARY"
 
   publish:
     needs: [prepare, publish_npm]
@@ -490,7 +490,7 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
           REHEARSAL: ${{ needs.prepare.outputs.rehearsal }}
         run: |
-          MCPB="desktop-commander-$VERSION.mcpb"
+          MCPB="system-connect-$VERSION.mcpb"
           test -f "$MCPB" || { echo "expected bundle $MCPB not found"; exit 1; }
           if [ "$REHEARSAL" = "true" ]; then
             if ! git ls-remote --tags origin "refs/tags/$TAG" | grep -q .; then
@@ -596,8 +596,8 @@ jobs:
             else
               echo "## Release $TAG"
               echo "- GitHub release: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
-              echo "- MCPB asset: desktop-commander-$VERSION.mcpb (picked up by the Claude directory scanner)"
-              echo "- MCP Registry: io.github.wonderwhy-er/desktop-commander @ $VERSION"
+              echo "- MCPB asset: system-connect-$VERSION.mcpb (picked up by the Claude directory scanner)"
+              echo "- MCP Registry: io.github.revrebel/system-connect @ $VERSION"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -606,14 +606,14 @@ jobs:
   notify:
     needs: [prepare, publish_npm, publish]
     if: >-
-      github.repository == 'wonderwhy-er/DesktopCommanderMCP' &&
+      github.repository == 'REVREBEL/system-connect' &&
       needs.prepare.outputs.rehearsal == 'false' &&
       !inputs.skip_npm && !inputs.skip_github_release && !inputs.skip_registry &&
       (needs.publish_npm.outputs.published_attempt == github.run_attempt ||
        needs.publish.outputs.github_attempt == github.run_attempt ||
        needs.publish.outputs.registry_attempt == github.run_attempt)
     permissions: {}
-    uses: wonderwhy-er/DesktopCommanderMCP/.github/workflows/notify-release.yml@main
+    uses: REVREBEL/system-connect/.github/workflows/notify-release.yml@main
     with:
       version: ${{ needs.prepare.outputs.version }}
     secrets:
@@ -624,11 +624,11 @@ jobs:
     needs: [prepare, publish_npm, publish]
     if: >-
       failure() && !cancelled() && !github.event.deleted &&
-      github.repository == 'wonderwhy-er/DesktopCommanderMCP' &&
+      github.repository == 'REVREBEL/system-connect' &&
       !inputs.rehearsal && !startsWith(inputs.tag, 'test-v') &&
       !(github.event_name == 'push' && startsWith(github.ref_name, 'test-v'))
     permissions: {}
-    uses: wonderwhy-er/DesktopCommanderMCP/.github/workflows/notify-release.yml@main
+    uses: REVREBEL/system-connect/.github/workflows/notify-release.yml@main
     with:
       failed_job: >-
         ${{ needs.prepare.result == 'failure' && 'prepare' ||

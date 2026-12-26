@@ -328,7 +328,7 @@ async function testEmojiPrefixedSoftBreaksRestored() {
   const input =
     '🔗 **Live tool:** desktopcommander.app/best-value-ai/\n' +
     '📖 **Article:** [Local LLMs Beat Cloud](https://example.com/x)\n' +
-    '🏠 **Supported by:** [Desktop Commander](https://desktopcommander.app)\n';
+    '🏠 **Supported by:** [System Connect](https://desktopcommander.app)\n';
   const output = roundTrip(input);
   assert.strictEqual(
     output,
@@ -377,7 +377,7 @@ async function testStarBulletMarkerPreserved() {
 
 async function testRelativePathLinksSurvive() {
   console.log('\n--- Test: links to relative paths survive (skill-files batch) ---');
-  // From SKILL.md files in ~/.desktop-commander/skills/. Tiptap's link
+  // From SKILL.md files in ~/.system-connect/skills/. Tiptap's link
   // extension validates URLs against a scheme/relative-prefix list and
   // SILENTLY DROPS links whose URL is a bare relative path with `/`
   // (`scripts/foo.mjs`). Single-segment paths (`foo.md`) survive, but

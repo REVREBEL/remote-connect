@@ -37,7 +37,7 @@ export const HELPER_START_TIMEOUT_MS = 15000;
  * HELPER_START_TIMEOUT_MS fails, but the helper keeps starting, so the next checks can use it: stopped at 15 s,
  * a PowerShell that needs longer would start again for every check and never get there. It is stopped at this
  * limit also with no check waiting: a stuck PowerShell never reads its input, so it would keep running in the
- * install folder after Desktop Commander exits, and Windows can't delete a folder a process is in.
+ * install folder after System Connect exits, and Windows can't delete a folder a process is in.
  */
 export const HELPER_LATE_START_MS = 60000;
 
@@ -52,7 +52,7 @@ const HELPER_LIMITS: HelperLimits = {
   startMs: HELPER_START_TIMEOUT_MS, answerMs: HELPER_TIMEOUT_MS, lateStartMs: HELPER_LATE_START_MS
 };
 
-/** The folder Desktop Commander is installed in, where its own node:local process runs too */
+/** The folder System Connect is installed in, where its own node:local process runs too */
 const mcpRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /**
@@ -377,8 +377,8 @@ export class PowerShellHelper {
     this.output = '';
     this.answered = false;
     const lateStartMs = this.limits.lateStartMs;
-    // Not unref'd: Desktop Commander ends when nothing holds it, and a stuck helper never reads its input, so it
-    // wouldn't see that. This timer holds Desktop Commander until it has stopped the helper.
+    // Not unref'd: System Connect ends when nothing holds it, and a stuck helper never reads its input, so it
+    // wouldn't see that. This timer holds System Connect until it has stopped the helper.
     this.lateStartTimer = setTimeout(() => this.fail(`PowerShell did not answer in ${lateStartMs / 1000} seconds`),
       lateStartMs);
     this.token = randomBytes(16).toString('hex');
@@ -390,10 +390,10 @@ export class PowerShellHelper {
     child.stdin?.on('error', () => {});
     child.on('error', (error) => this.ended(child, `PowerShell could not start: ${error.message}`));
     child.on('exit', (code, signal) => this.ended(child, `PowerShell ended before it answered (${signal ?? `exit code ${code}`})`));
-    // The helper never keeps Desktop Commander running; a waiting read's timer does until it's answered, and
+    // The helper never keeps System Connect running; a waiting read's timer does until it's answered, and
     // lateStartTimer until the helper first answers or is stopped
     child.unref();
-    // The pipes are sockets: unref() keeps them from holding Desktop Commander open
+    // The pipes are sockets: unref() keeps them from holding System Connect open
     (child.stdin as Socket).unref();
     (child.stdout as Socket).unref();
     (child.stderr as Socket).unref();

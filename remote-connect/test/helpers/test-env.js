@@ -10,7 +10,7 @@ export const NO_WSL_INTEROP = new URL('../fixtures/no-wsl-interop-preload.mjs', 
 
 /**
  * Environment for one test process. The runners start every test file with it:
- * - a fresh temporary home, so Desktop Commander's config, flag cache and logs
+ * - a fresh temporary home, so System Connect's config, flag cache and logs
  *   (~/.claude-server-commander) never touch the real ones. It is given by its
  *   real path: macOS's temporary folder is under /var, a link to /private/var,
  *   and a test must not meet that link unless it makes one itself

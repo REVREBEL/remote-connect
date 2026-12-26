@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Regression test: when the local Desktop Commander child dies mid tool call,
+ * Regression test: when the local System Connect child dies mid tool call,
  * the in-flight call must fail immediately — not after the MCP SDK's 60 second
  * default request timeout.
  *
@@ -38,7 +38,7 @@
 import assert from 'node:assert';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DesktopCommanderIntegration } from '../dist/remote-device/desktop-commander-integration.js';
+import { DesktopCommanderIntegration } from '../dist/remote-device/system-connect-integration.js';
 import { exitProcess } from '../dist/utils/exit-process.js';
 
 process.env.DESKTOP_COMMANDER_DISABLE_TELEMETRY = '1';

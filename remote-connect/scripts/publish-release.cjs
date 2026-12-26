@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Desktop Commander - Release Trigger Script
+ * System Connect - Release Trigger Script
  *
  * Pushing a version tag starts release.yml for stable releases or
  * release-alpha.yml for the npm alpha channel.
@@ -16,7 +16,7 @@ const path = require('path');
 const readline = require('readline');
 const { nextStableVersion, nextAlphaVersion } = require('./release-version.cjs');
 
-const REPO_URL = 'https://github.com/wonderwhy-er/DesktopCommanderMCP';
+const REPO_URL = 'https://github.com/REVREBEL/system-connect';
 
 // Colors for output
 const colors = {
@@ -326,7 +326,7 @@ async function publishRelease() {
 
     console.log('');
     console.log('╔══════════════════════════════════════════════════════════╗');
-    console.log('║         Desktop Commander Release Publisher             ║');
+    console.log('║         System Connect Release Publisher             ║');
     console.log('╚══════════════════════════════════════════════════════════╝');
     console.log('');
     printStep(`Current version: ${currentVersion}`);

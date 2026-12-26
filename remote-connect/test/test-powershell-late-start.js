@@ -70,7 +70,7 @@ describe('a PowerShell helper that starts late', () => {
     assert.ok(never.pid !== undefined && never.pid !== pid, 'the next check started a new helper');
   });
 
-  // A stuck helper never reads its input, so it can't see Desktop Commander end; Desktop Commander has no exit
+  // A stuck helper never reads its input, so it can't see System Connect end; System Connect has no exit
   // handler and ends when nothing holds it. Left running, the helper would keep the install folder in use.
   test('a stuck helper does not outlive the process that started it', async () => {
     const moduleUrl = new URL('../dist/utils/powershell-commands.js', import.meta.url).href;

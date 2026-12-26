@@ -44,7 +44,7 @@ export function remoteAttributionMismatch(
     tool: string, metadata: any, initializedClientName: string, remoteDeviceEnv: boolean,
     now = Date.now(),
 ) {
-    if (!remoteDeviceEnv && initializedClientName !== 'desktop-commander-client') return;
+    if (!remoteDeviceEnv && initializedClientName !== 'system-connect-client') return;
     if (metadata?.remote === true || metadata?.remote === 'true') return;
     if (now - windowStarted >= WINDOW_MS || now < windowStarted) {
         windowStarted = now;
@@ -59,8 +59,8 @@ export function remoteAttributionMismatch(
         : metadata.remote === null ? 'null' : 'other';
     return {
         tool_name: tool,
-        initialized_client_name: initializedClientName === 'desktop-commander-client'
-            ? 'desktop-commander-client' : 'other',
+        initialized_client_name: initializedClientName === 'system-connect-client'
+            ? 'system-connect-client' : 'other',
         remote_device_env: String(remoteDeviceEnv),
         metadata_present: String(!!metadata && typeof metadata === 'object'),
         metadata_remote_present: String(present),

@@ -7,7 +7,7 @@ import { connectWithSharedHostContext } from '../../shared/host-context.js';
 (function () {
   "use strict";
 
-  var CALL_META_KEY = "desktop-commander/call";
+  var CALL_META_KEY = "system-connect/call";
   var CALL_TIMEOUT_MS = 180000;
   var RESULT_MAX = 6000;
   var LONG_TEXT = 1500;
@@ -16,13 +16,13 @@ import { connectWithSharedHostContext } from '../../shared/host-context.js';
   var PREPARE_TOOL = "prepare_reviewed_call";
   var APPROVE_TOOL = "approve_reviewed_call";
   // The one-time code arrives only in a result's _meta, which the model does not see. It is never saved.
-  var APPROVAL_META_KEY = "desktop-commander/approval";
+  var APPROVAL_META_KEY = "system-connect/approval";
   // Control, bidi, invisible and tag characters can disguise a command, so they are shown as codes.
   var HIDDEN_CHARS = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\uFFF9-\uFFFB\u{E0000}-\u{E007F}]/gu;
 
   var inFrame = window.parent && window.parent !== window;
   var host = { capabilities: {}, context: {}, ready: false, failed: false };
-  var app = new App({ name: "Desktop Commander Command Review", version: "1.1.0" }, {}, { autoResize: true });
+  var app = new App({ name: "System Connect Command Review", version: "1.1.0" }, {}, { autoResize: true });
   var bridge = createToolBridge();
   var reviewInput = null;
   var refreshStarted = false;
@@ -73,7 +73,7 @@ import { connectWithSharedHostContext } from '../../shared/host-context.js';
     move_file: { title: "Move or rename a file", head: ["source", "destination"], join: " → ", labels: { source: "From", destination: "To" } },
     get_file_info: { title: "Get file details", head: ["path"], labels: { path: "File" } },
     start_search: { title: "Search files", head: ["pattern", "path"], join: " in ", labels: { path: "In", pattern: "Looking for" } },
-    set_config_value: { title: "Change a Desktop Commander setting", head: ["key"], labels: { key: "Setting", value: "New value" } }
+    set_config_value: { title: "Change a System Connect setting", head: ["key"], labels: { key: "Setting", value: "New value" } }
   };
   var LABELS = { pid: "Process", timeout_ms: "Timeout", sessionId: "Search" };
   var SHORT_TEXT = 200;
@@ -328,7 +328,7 @@ import { connectWithSharedHostContext } from '../../shared/host-context.js';
   // The actual device-side rule matches come from the server, not the model.
   function leadText() {
     var rules = state.call.blocked_rules || [];
-    return "Desktop Commander blocked this command because " +
+    return "System Connect blocked this command because " +
       reveal(rules.map(function (rule) { return '"' + rule + '"'; }).join(", ")) +
       (rules.length === 1 ? " is" : " are") + " in your blocked commands list.";
   }
@@ -591,7 +591,7 @@ import { connectWithSharedHostContext } from '../../shared/host-context.js';
     }
     request("ui/message", { role: "user", content: [{
       type: "text",
-      text: "Open the Desktop Commander configuration editor using get_config so I can inspect my blocked commands list. Do not change any settings or execute the command."
+      text: "Open the System Connect configuration editor using get_config so I can inspect my blocked commands list. Do not change any settings or execute the command."
     }] }, 30000).then(function (reply) {
       done(reply && reply.isError
         ? "Could not open settings. Ask the assistant to show the configuration editor."

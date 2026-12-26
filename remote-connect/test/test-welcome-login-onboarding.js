@@ -171,7 +171,7 @@ async function runTests() {
     // The sign-in page passes on a plain name of up to 64 characters only.
     assert.equal(welcomeLoginName(undefined), 'unknown');
     assert.equal(welcomeLoginName('Cherry Studio'), 'Cherry Studio');
-    const plugin = welcomeLoginName('local-agent-mode-plugin:8d52a3a6-3a2d-4a54-8d1d-e08585a97642:desktop-commander');
+    const plugin = welcomeLoginName('local-agent-mode-plugin:8d52a3a6-3a2d-4a54-8d1d-e08585a97642:system-connect');
     assert.match(plugin, /^[a-zA-Z0-9._ -]{1,64}$/);
     assert.equal(plugin, 'local-agent-mode-plugin-8d52a3a6-3a2d-4a54-8d1d-e08585a97642-des');
     console.log('✓ The name sent to the sign-in page is always a plain name');

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { runIfMain, skip } from './helpers/run-if-main.js';
 import { isTestHome, withEnv } from './helpers/test-env.js';
 
-const local = { name: 'desktop-commander-client', version: '1.0.0' };
+const local = { name: 'system-connect-client', version: '1.0.0' };
 const upstream = { name: 'openai-mcp', version: '2' };
 const other = { name: 'claude-ai', version: '3' };
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -45,7 +45,7 @@ async function runTests() {
     const { getCallAttribution, runWithCallAttribution, remoteAttributionMismatch } =
         await import('../dist/utils/call-attribution.js');
     const { capture } = await import('../dist/utils/capture.js');
-    const { DesktopCommanderIntegration } = await import('../dist/remote-device/desktop-commander-integration.js');
+    const { DesktopCommanderIntegration } = await import('../dist/remote-device/system-connect-integration.js');
     const originalGetValue = configManager.getValue;
     const originalClientId = configManager.getOrCreateClientId;
     configManager.getOrCreateClientId = async () => 'test-installation';

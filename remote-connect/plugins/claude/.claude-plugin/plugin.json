@@ -1,14 +1,14 @@
 {
-  "name": "desktop-commander",
-  "displayName": "Desktop Commander",
+  "name": "system-connect",
+  "displayName": "System Connect",
   "version": "0.2.0",
   "description": "MCP server for terminal commands, process management, and file operations across text files, code, PDF, DOCX, Excel, images, and structured data",
   "author": {
-    "name": "Desktop Commander",
+    "name": "System Connect",
     "email": "es@desktopcommander.app"
   },
   "homepage": "https://desktopcommander.app",
-  "repository": "https://github.com/wonderwhy-er/DesktopCommanderMCP",
+  "repository": "https://github.com/REVREBEL/system-connect",
   "license": "MIT",
   "keywords": [
     "shell",
@@ -18,13 +18,13 @@
     "documents",
     "pdf",
     "spreadsheet",
-    "desktop-commander"
+    "system-connect"
   ],
   "skills": "./skills/",
   "mcpServers": {
-    "desktop-commander": {
+    "system-connect": {
       "command": "npx",
-      "args": ["-y", "@wonderwhy-er/desktop-commander@latest"]
+      "args": ["-y", "@REVREBEL/system-connect@latest"]
     }
   }
 }

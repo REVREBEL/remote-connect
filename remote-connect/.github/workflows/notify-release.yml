@@ -46,7 +46,7 @@ jobs:
               console.log('::warning::Unexpected release job. Skipping Slack notification.');
               process.exit(0);
             }
-            lines.push(`❌ *Desktop Commander MCP — ${alpha ? 'Alpha' : 'Production'} Release Failed*`);
+            lines.push(`❌ *System Connect MCP — ${alpha ? 'Alpha' : 'Production'} Release Failed*`);
             lines.push('Failed job: `' + failedJob + '`');
           } else {
             if (!/^\d+\.\d+\.\d+(-alpha\.\d+)?$/.test(version)) {
@@ -55,10 +55,10 @@ jobs:
             }
             const alpha = version.includes('-alpha.');
             lines.push(alpha
-              ? '🟡 *Desktop Commander MCP — Alpha Released*'
-              : '🚀 *Desktop Commander MCP — Production Released*');
+              ? '🟡 *System Connect MCP — Alpha Released*'
+              : '🚀 *System Connect MCP — Production Released*');
             lines.push('Version: `' + version + '`');
-            links.push(`<https://www.npmjs.com/package/@wonderwhy-er/desktop-commander/v/${version}|View npm package>`);
+            links.push(`<https://www.npmjs.com/package/@REVREBEL/system-connect/v/${version}|View npm package>`);
             if (!alpha) links.push(`<${repo}/releases/tag/v${version}|Release notes>`);
           }
           links.push(`<${repo}/actions/runs/${GITHUB_RUN_ID}|View workflow>`);

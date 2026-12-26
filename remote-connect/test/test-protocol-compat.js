@@ -105,7 +105,7 @@ async function run() {
 
   await withRawServer(async (call) => {
     const found = await call({ jsonrpc: '2.0', id: 10, method: 'server/discover', params: {} });
-    assert.strictEqual(found.result.serverInfo.name, 'desktop-commander');
+    assert.strictEqual(found.result.serverInfo.name, 'system-connect');
     assert.strictEqual(found.result.protocolVersion, MODERN_PROTOCOL_VERSION);
 
     const initialized = await call({

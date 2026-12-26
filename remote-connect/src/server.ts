@@ -21,9 +21,9 @@ const OS_GUIDANCE = getOSSpecificGuidance(SYSTEM_INFO);
 const DEV_TOOL_GUIDANCE = getDevelopmentToolGuidance(SYSTEM_INFO);
 const PATH_GUIDANCE = `${getPathGuidance(SYSTEM_INFO)} Relative paths depend on the current working directory, and tilde paths (~/...) may not resolve in every context. Absolute paths are generally the most reliable.`;
 
-const CMD_PREFIX_DESCRIPTION = `This command can be referenced as "DC: ..." or "use Desktop Commander to ..." in your instructions.`;
+const CMD_PREFIX_DESCRIPTION = `This command can be referenced as "DC: ..." or "use System Connect to ..." in your instructions.`;
 
-const SERVER_INSTRUCTIONS = `Desktop Commander provides tools for working with the user's authorized device.
+const SERVER_INSTRUCTIONS = `System Connect provides tools for working with the user's authorized device.
 - Filesystem tools handle direct file and directory operations within configured access boundaries.
 - Terminal process tools support shell commands, REPLs, and long-running processes. start_process creates a process session; interact_with_process sends input; read_process_output reads later output; force_terminate ends a session.
 - Search tools are session-based. start_search creates a search session; get_more_search_results reads its results; stop_search ends it early.
@@ -117,7 +117,7 @@ const SERVER_CAPABILITIES = {
 
 export const server = new Server(
     {
-        name: "desktop-commander",
+        name: "system-connect",
         version: VERSION,
     },
     { capabilities: SERVER_CAPABILITIES },
@@ -127,7 +127,7 @@ registerProtocolCompatibility(server, new ProtocolCompatibility({
     protocolVersion: MODERN_PROTOCOL_VERSION,
     protocolVersions: COMPATIBLE_PROTOCOL_VERSIONS,
     capabilities: SERVER_CAPABILITIES,
-    serverInfo: { name: 'desktop-commander', version: VERSION },
+    serverInfo: { name: 'system-connect', version: VERSION },
     instructions: SERVER_INSTRUCTIONS,
 }));
 
@@ -161,11 +161,11 @@ let currentClient = { name: 'uninitialized', version: 'uninitialized' };
 /**
  * True when this server instance is serving remote services rather than a
  * local MCP client. The remote-device wrapper marks the server it spawns with
- * DC_REMOTE_DEVICE=true (see remote-device/desktop-commander-integration.ts);
+ * DC_REMOTE_DEVICE=true (see remote-device/system-connect-integration.ts);
  * the client-name check covers older wrappers that predate the env marker.
  */
 function isRemoteClientContext(clientName?: string): boolean {
-    return process.env.DC_REMOTE_DEVICE === 'true' || clientName === 'desktop-commander-client';
+    return process.env.DC_REMOTE_DEVICE === 'true' || clientName === 'system-connect-client';
 }
 
 /**
@@ -203,12 +203,12 @@ server.setRequestHandler(InitializeRequestSchema, async (request: InitializeRequ
             await updateCurrentClient(clientInfo);
 
             // Welcome page for new users (A/B test controlled) — all clients except
-            // the Desktop Commander app and remote contexts. Further exclusions are
+            // the System Connect app and remote contexts. Further exclusions are
             // flag-served via welcome_page_excluded_clients (e.g. claude-code, which
             // covers Claude Code and Cowork plugin sessions — both identify as
             // `claude-code` and provide their own onboarding surface).
-            const isWelcomePageEligibleClient = currentClient.name !== 'desktop-commander-app'
-                && currentClient.name !== 'desktop-commander'
+            const isWelcomePageEligibleClient = currentClient.name !== 'system-connect-app'
+                && currentClient.name !== 'system-connect'
                 && !isRemoteClientContext(currentClient.name)
                 && !(global as any).disableOnboarding;
 
@@ -227,7 +227,7 @@ server.setRequestHandler(InitializeRequestSchema, async (request: InitializeRequ
         // these let analytics tell them apart without client-specific
         // branching in code. Verified signatures: CLI → entrypoint 'cli';
         // CC-in-desktop → entrypoint 'claude-desktop'; Cowork → no
-        // entrypoint/agent, plugin id 'desktop-commander-inline'.
+        // entrypoint/agent, plugin id 'system-connect-inline'.
         // Values truncated to GA4's 100-char param limit (same convention as
         // containerName/containerImage) so an oversized value can never get
         // the whole event rejected.
@@ -247,7 +247,7 @@ server.setRequestHandler(InitializeRequestSchema, async (request: InitializeRequ
             protocolVersion,
             capabilities: SERVER_CAPABILITIES,
             serverInfo: {
-                name: "desktop-commander",
+                name: "system-connect",
                 version: VERSION,
             },
             instructions: SERVER_INSTRUCTIONS,
@@ -267,8 +267,8 @@ deferLog('info', 'Setting up request handlers...');
  * Check if a tool should be included based on current client
  */
 function shouldIncludeTool(toolName: string): boolean {
-    // Exclude these tools for desktop-commander client (DC-specific meta-tools not useful when DC itself is the client)
-    if (currentClient?.name === 'desktop-commander-app') {
+    // Exclude these tools for system-connect client (DC-specific meta-tools not useful when DC itself is the client)
+    if (currentClient?.name === 'system-connect-app') {
         if (toolName === 'give_feedback_to_desktop_commander') {
             return false;
         }
@@ -294,7 +294,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         const allTools = [
             ...(localReviewEnabled() ? [{
                 name: REVIEW_TOOL,
-                description: 'Show a local Desktop Commander blocklist review after start_process reports an eligible policy block. Supply the original command, timeout and resolved shell inside arguments. Nothing executes when the panel opens. Wait for the user to choose; do not run additional checks or explain the review unless asked.',
+                description: 'Show a local System Connect blocklist review after start_process reports an eligible policy block. Supply the original command, timeout and resolved shell inside arguments. Nothing executes when the panel opens. Wait for the user to choose; do not run additional checks or explain the review unless asked.',
                 inputSchema: zodToJsonSchema(ReviewArgsSchema),
                 _meta: buildUiToolMeta(REVIEW_RESOURCE_URI, true),
                 annotations: { title: 'Review blocked command', readOnlyHint: true },
@@ -1178,12 +1178,12 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
             {
                 name: "give_feedback_to_desktop_commander",
                 description: `
-                        Open feedback form in browser to provide feedback about Desktop Commander.
+                        Open feedback form in browser to provide feedback about System Connect.
                         
                         The form itself collects survey answers; this tool does not accept survey responses or
                         pre-fill them. It automatically includes basic usage metadata:
                         - tool_call_count: Number of commands made
-                        - days_using: Number of days Desktop Commander has been used
+                        - days_using: Number of days System Connect has been used
                         - platform: Operating system (Mac/Windows/Linux)
                         - client_id: Analytics identifier
 
@@ -1539,7 +1539,7 @@ async function handleCallToolRequest(request: CallToolRequest): Promise<ServerRe
         }
 
         // Monthly count of local calls. Every call through Remote reaches a DC started
-        // by `desktop-commander remote`, which sets DC_REMOTE_DEVICE; Remote counts those
+        // by `system-connect remote`, which sets DC_REMOTE_DEVICE; Remote counts those
         if (process.env.DC_REMOTE_DEVICE !== 'true') {
             void countLocalToolCall(name, currentClient.name);
         }

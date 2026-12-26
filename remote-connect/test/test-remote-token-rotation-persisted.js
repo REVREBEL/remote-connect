@@ -12,7 +12,7 @@
  *     remote-channel.ts  TOKEN_REFRESHED -> realtime.setAuth() + lastKnownSession
  *     device.ts          savePersistedConfig() — called once, during start()
  *
- * Nothing carries a rotation to disk. `~/.desktop-commander-device/device.json`
+ * Nothing carries a rotation to disk. `~/.system-connect-device/device.json`
  * therefore keeps whichever refresh token the process started with, and after a
  * few hours that token has been spent several times over. On the next restart
  * the device loads it, GoTrue refuses a reused token, and an unattended machine

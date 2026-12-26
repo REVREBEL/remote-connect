@@ -1,14 +1,14 @@
-# Release Guide for Desktop Commander MCP
+# Release Guide for System Connect MCP
 
 [Alpha releases](#alpha-releases) use [release-alpha.yml](.github/workflows/release-alpha.yml)
 to publish only to npm. Stable releases use [release.yml](.github/workflows/release.yml)
 to reach four places.
 
-1. **npm** — `@wonderwhy-er/desktop-commander`
-2. **GitHub release** — with the `desktop-commander-<version>.mcpb` asset attached
+1. **npm** — `@REVREBEL/system-connect`
+2. **GitHub release** — with the `system-connect-<version>.mcpb` asset attached
 3. **Claude directory** — GitHub releases expose the MCPB asset for Anthropic's
    directory pipeline; actual ingestion depends on Anthropic and must be verified
-4. **MCP Registry** — `io.github.wonderwhy-er/desktop-commander`
+4. **MCP Registry** — `io.github.revrebel/system-connect`
 
 Anyone with write access can push a release tag or use the Actions "Run workflow"
 button. CI uses OIDC to publish to npm and the MCP Registry. Neither target needs
@@ -41,7 +41,7 @@ Release v0.2.48 now? [y/N]
 ```
 
 After confirmation, the script builds locally, commits the version bump and
-pushes the current branch and the tag together. [Release](https://github.com/wonderwhy-er/DesktopCommanderMCP/actions/workflows/release.yml)
+pushes the current branch and the tag together. [Release](https://github.com/REVREBEL/system-connect/actions/workflows/release.yml)
 runs `npm test` on the tagged commit before building the MCPB and publishing.
 If tests fail, the commit and tag stay on GitHub. Retrying by tag runs the tests again.
 
@@ -150,7 +150,7 @@ or increment the current alpha number.
 
 ### GitHub Actions
 
-1. Open [Release Alpha](https://github.com/wonderwhy-er/DesktopCommanderMCP/actions/workflows/release-alpha.yml)
+1. Open [Release Alpha](https://github.com/REVREBEL/system-connect/actions/workflows/release-alpha.yml)
    and click **Run workflow**.
 2. Select the branch to update (normally `main`). Leave **Skip tests** unchecked
    unless you have already verified the build.
@@ -186,7 +186,7 @@ The publish job builds from a fresh checkout and runs `npm publish --tag alpha`.
 The `latest` tag, stable MCPB manifest, GitHub releases and MCP Registry stay unchanged.
 On retry, the job skips an existing npm version only if its commit matches the tag.
 
-Install with `npm install -g @wonderwhy-er/desktop-commander@alpha`.
+Install with `npm install -g @REVREBEL/system-connect@alpha`.
 Once `main` or `production` contains the tested alpha, a patch release promotes
 `0.3.7-alpha.N` directly to `0.3.7`.
 
@@ -250,9 +250,9 @@ channel. Keep its URL out of source files, workflow inputs and logs.
 |---|---|---|
 | Seven-minute pause | Settings → Environments → `release-after-npm` | Set **Wait timer** to **7 minutes**. Without this setting, GitHub starts the publish job immediately. |
 | Slack notifications | Settings → Secrets and variables → Actions → `SLACK_WEBHOOK_URL` | Store the incoming webhook for the release channel as a repository secret. Publishing also works without it. |
-| npm trusted publishers | npmjs.com → `@wonderwhy-er/desktop-commander` → Settings → Trusted publishing | Keep `release.yml` for stable releases. Add `release-alpha.yml` as a [second trusted publisher](https://docs.npmjs.com/trusted-publishers/) for GitHub Actions in `wonderwhy-er/DesktopCommanderMCP`. Leave the environment empty and allow `npm publish`. |
-| MCP Registry auth | nothing to set up | CI uses `mcp-publisher login github-oidc`; the registry grants `io.github.wonderwhy-er/*` to workflows running in this repo automatically. |
-| Claude directory channel | email to our Anthropic contact | one-time registration: repo `wonderwhy-er/DesktopCommanderMCP`, tag pattern `v*`, asset pattern `desktop-commander-*.mcpb`, maintainer contact. After this, every release is ingested automatically. |
+| npm trusted publishers | npmjs.com → `@REVREBEL/system-connect` → Settings → Trusted publishing | Keep `release.yml` for stable releases. Add `release-alpha.yml` as a [second trusted publisher](https://docs.npmjs.com/trusted-publishers/) for GitHub Actions in `REVREBEL/system-connect`. Leave the environment empty and allow `npm publish`. |
+| MCP Registry auth | nothing to set up | CI uses `mcp-publisher login github-oidc`; the registry grants `io.github.REVREBEL/*` to workflows running in this repo automatically. |
+| Claude directory channel | email to our Anthropic contact | one-time registration: repo `REVREBEL/system-connect`, tag pattern `v*`, asset pattern `system-connect-*.mcpb`, maintainer contact. After this, every release is ingested automatically. |
 
 ## What runs where (reference)
 
@@ -268,9 +268,9 @@ refuses to publish if the tag and those files disagree.
 
 ## Registry information
 
-- **npm package**: https://www.npmjs.com/package/@wonderwhy-er/desktop-commander
-- **MCP Registry**: https://registry.modelcontextprotocol.io/ (`io.github.wonderwhy-er/desktop-commander`)
-- **GitHub releases**: https://github.com/wonderwhy-er/DesktopCommanderMCP/releases
+- **npm package**: https://www.npmjs.com/package/@REVREBEL/system-connect
+- **MCP Registry**: https://registry.modelcontextprotocol.io/ (`io.github.revrebel/system-connect`)
+- **GitHub releases**: https://github.com/REVREBEL/system-connect/releases
 - Registry versions are **immutable**: a published version can never be
   overwritten, only superseded by a new version (or hidden with
   `mcp-publisher status --status deleted`).

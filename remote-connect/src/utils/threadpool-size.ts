@@ -25,7 +25,7 @@ import { exitProcess } from './exit-process.js';
 export const LAUNCHER_PID_VARIABLE = 'DESKTOP_COMMANDER_THREADPOOL_LAUNCHER_PID';
 
 /** Kept in the OS command line so diagnostics can distinguish a copy from an independent nested server. */
-export const LAUNCHER_PID_ARGUMENT = '--desktop-commander-threadpool-launcher-pid=';
+export const LAUNCHER_PID_ARGUMENT = '--system-connect-threadpool-launcher-pid=';
 
 /** A unique OS endpoint belongs to the original launcher, even if its PID is reused. */
 const LAUNCHER_CHANNEL_VARIABLE = 'DESKTOP_COMMANDER_THREADPOOL_LAUNCHER_CHANNEL';

@@ -1,8 +1,8 @@
 {
-  "name": "desktop-commander",
-  "displayName": "Desktop Commander",
+  "name": "system-connect",
+  "displayName": "System Connect",
   "owner": {
-    "name": "Desktop Commander",
+    "name": "System Connect",
     "email": "es@desktopcommander.app"
   },
   "metadata": {
@@ -11,8 +11,8 @@
   },
   "plugins": [
     {
-      "name": "desktop-commander",
-      "displayName": "Desktop Commander",
+      "name": "system-connect",
+      "displayName": "System Connect",
       "source": "./plugins/claude",
       "description": "MCP server for terminal shell commands, process management, and file operations across text, coding, PDF, DOCX, Excel, images, and structured data"
     }

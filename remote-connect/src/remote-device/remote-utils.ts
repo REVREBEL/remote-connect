@@ -102,7 +102,7 @@ export function getRemoteDeviceConfigDirectory(home = os.homedir()): string {
     // } else if (process.env.DC_ENV === "development") {
     //     suffix = "-dev";
     // }
-    return path.join(home, `.desktop-commander-device${suffix}`);
+    return path.join(home, `.system-connect-device${suffix}`);
 }
 
 export function getRemoteDeviceConfigPath(home = os.homedir()): string {

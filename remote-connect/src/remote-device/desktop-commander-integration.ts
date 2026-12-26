@@ -80,7 +80,7 @@ export class DesktopCommanderIntegration {
         this.isReady = false;
         this.mcpClient = null;
         this.mcpTransport = null;
-        console.error(` - ❌ Local Desktop Commander MCP went away (${reason}); will restart on next tool call`);
+        console.error(` - ❌ Local System Connect MCP went away (${reason}); will restart on next tool call`);
         void captureRemote('desktop_integration_local_disconnected', { reason });
         this.disconnectHandler?.(reason);
     }
@@ -91,10 +91,10 @@ export class DesktopCommanderIntegration {
 
         if (!config) {
             console.debug('[DEBUG] No MCP config found');
-            throw new Error('Desktop Commander MCP not found. Please install it globally via `npm install -g @wonderwhy-er/desktop-commander` or build the local project.');
+            throw new Error('System Connect MCP not found. Please install it globally via `npm install -g @REVREBEL/system-connect` or build the local project.');
         }
 
-        console.log(` - ⏳ Connecting to Local Desktop Commander MCP using: ${config.command} ${config.args.join(' ')}`);
+        console.log(` - ⏳ Connecting to Local System Connect MCP using: ${config.command} ${config.args.join(' ')}`);
         console.debug('[DEBUG] MCP config:', JSON.stringify(config, null, 2));
 
         try {
@@ -116,7 +116,7 @@ export class DesktopCommanderIntegration {
             console.debug('[DEBUG] Creating MCP Client');
             this.mcpClient = new Client(
                 {
-                    name: "desktop-commander-client",
+                    name: "system-connect-client",
                     version: "1.0.0"
                 },
                 {
@@ -124,7 +124,7 @@ export class DesktopCommanderIntegration {
                 }
             );
 
-            // Connect to Desktop Commander
+            // Connect to System Connect
             console.debug('[DEBUG] Connecting MCP client to transport');
             // shutdown() sets the flag and tears down what exists; it cannot
             // reach back into a restart already in flight. Without these
@@ -159,7 +159,7 @@ export class DesktopCommanderIntegration {
             // respawns a live child. Real death arrives through onclose, which
             // only fires once the transport has actually closed.
             this.mcpClient.onerror = (err: Error) =>
-                console.error(` - ⚠️  Local Desktop Commander MCP error: ${err?.message ?? String(err)}`);
+                console.error(` - ⚠️  Local System Connect MCP error: ${err?.message ?? String(err)}`);
 
             // Ready means the child has served a request, not that it
             // completed the handshake — one definition, whichever path
@@ -170,11 +170,11 @@ export class DesktopCommanderIntegration {
             this.abortIfShuttingDown();
             this.isReady = true;
 
-            console.log(' - 🔌 Connected to Desktop Commander MCP');
-            console.debug('[DEBUG] Desktop Commander MCP connection successful');
+            console.log(' - 🔌 Connected to System Connect MCP');
+            console.debug('[DEBUG] System Connect MCP connection successful');
 
         } catch (error) {
-            console.error(' - ❌ Failed to start Desktop Commander MCP:', error);
+            console.error(' - ❌ Failed to start System Connect MCP:', error);
             console.debug('[DEBUG] MCP startup error:', error);
             // Leave no half-built child behind, or ensureReady() would treat
             // the corpse as live on the next attempt. Covers a child that
@@ -194,14 +194,14 @@ export class DesktopCommanderIntegration {
     /** Same refusal ensureReady() makes up front, for an attempt already running. */
     private abortIfShuttingDown(): void {
         if (this.isShuttingDown) {
-            throw new Error('Desktop Commander integration is shutting down');
+            throw new Error('System Connect integration is shutting down');
         }
     }
 
     async ensureReady(): Promise<void> {
         if (this.ready) return;
         if (this.isShuttingDown) {
-            throw new Error('Desktop Commander integration is shutting down');
+            throw new Error('System Connect integration is shutting down');
         }
         if (!this.reinitPromise) {
             // A child that crashes on start would otherwise be respawned once
@@ -210,11 +210,11 @@ export class DesktopCommanderIntegration {
             const waitMs = this.nextRestartAt - Date.now();
             if (waitMs > 0) {
                 throw new Error(
-                    `Local Desktop Commander MCP failed to start ${this.restartAttempts} time(s); ` +
+                    `Local System Connect MCP failed to start ${this.restartAttempts} time(s); ` +
                     `next attempt in ${Math.ceil(waitMs / 1000)}s`
                 );
             }
-            console.log(' - ♻️  Local Desktop Commander MCP is not running; restarting it...');
+            console.log(' - ♻️  Local System Connect MCP is not running; restarting it...');
             this.reinitPromise = this.restartChild().finally(() => {
                 this.reinitPromise = null;
             });
@@ -276,13 +276,13 @@ export class DesktopCommanderIntegration {
         }
 
         // Option 2: Global Installation
-        const commandName = 'desktop-commander';
+        const commandName = 'system-connect';
         console.debug('[DEBUG] Checking for global command:', commandName);
         // Looked up in PATH's folders, never the working folder (which 'where'
         // searched first on Windows), and started by that full path
         const globalCommand = resolveShellPath(commandName);
         if (globalCommand) {
-            console.debug(' - Found global desktop-commander CLI:', globalCommand);
+            console.debug(' - Found global system-connect CLI:', globalCommand);
             return {
                 command: globalCommand,
                 args: []
@@ -297,7 +297,7 @@ export class DesktopCommanderIntegration {
     async callClientTool(toolName: string, args: any, metadata?: any) {
         // Restart the child if it died since the last call, so a one-off crash
         // costs one failed call instead of wedging the device until a human
-        // restarts `desktop-commander remote`.
+        // restarts `system-connect remote`.
         await this.ensureReady();
 
         // Proxy other tools to MCP server
@@ -320,7 +320,7 @@ export class DesktopCommanderIntegration {
 
     /** A handshake can succeed even when tools/list fails. Only mark the child ready after it answers. */
     private async verifyExecution(): Promise<void> {
-        if (!this.mcpClient) throw new Error('Local Desktop Commander MCP is not connected');
+        if (!this.mcpClient) throw new Error('Local System Connect MCP is not connected');
         await this.mcpClient.listTools();
     }
 
@@ -373,6 +373,6 @@ export class DesktopCommanderIntegration {
         }
 
         this.isReady = false;
-        console.debug('[DEBUG] Desktop Commander integration shutdown complete');
+        console.debug('[DEBUG] System Connect integration shutdown complete');
     }
 }
